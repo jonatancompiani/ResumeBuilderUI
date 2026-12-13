@@ -141,6 +141,7 @@ export function LanguageCard({ language, index, onEdit, onDelete }: LanguageCard
 
             <div className="flex sm:flex-col gap-2 sm:ml-4 flex-shrink-0">
               <Button
+                type="button"
                 variant="ghost"
                 size="sm"
                 onClick={() => onEdit(index)}
@@ -155,6 +156,7 @@ export function LanguageCard({ language, index, onEdit, onDelete }: LanguageCard
               </Button>
 
               <Button
+                type="button"
                 variant="ghost"
                 size="sm"
                 onClick={() => onDelete(index)}

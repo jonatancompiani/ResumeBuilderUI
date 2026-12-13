@@ -51,6 +51,9 @@ export async function POST(request: Request) {
       let pdfData = null
       if (typeof data === "string") {
         pdfData = data
+      } else if (data.fileContents) {
+        // ASP.NET FileContentResult serialized as JSON (what the ResumeBuilder API returns)
+        pdfData = data.fileContents
       } else if (data.pdfData) {
         pdfData = data.pdfData
       } else if (data.data) {

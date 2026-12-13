@@ -102,6 +102,7 @@ export function ExperienceCard({ experience, index, onEdit, onDelete }: Experien
 
             <div className="flex sm:flex-col gap-2 sm:ml-4 flex-shrink-0">
               <Button
+                type="button"
                 variant="ghost"
                 size="sm"
                 onClick={() => onEdit(index)}
@@ -116,6 +117,7 @@ export function ExperienceCard({ experience, index, onEdit, onDelete }: Experien
               </Button>
 
               <Button
+                type="button"
                 variant="ghost"
                 size="sm"
                 onClick={() => onDelete(index)}
