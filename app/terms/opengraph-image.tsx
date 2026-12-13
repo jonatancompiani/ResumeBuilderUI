@@ -8,15 +8,9 @@ export const size = {
 
 export const contentType = "image/png"
 
+// Uses the built-in font: the image renderer cannot read the Google Fonts CSS or .woff2 files
+// this used to download, which broke the build once the image was prerendered.
 export default async function Image() {
-  const interSemiBold = await fetch(
-    new URL("https://fonts.googleapis.com/css2?family=Inter:wght@600&display=swap"),
-  ).then((res) => res.arrayBuffer())
-
-  const pacificoRegular = await fetch(
-    new URL("https://fonts.gstatic.com/s/pacifico/v22/FwZY7-Qmy14u9lezJ-6H6Mk.woff2"),
-  ).then((res) => res.arrayBuffer())
-
   return new ImageResponse(
     <div
       style={{
@@ -27,7 +21,6 @@ export default async function Image() {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        fontFamily: '"Inter"',
         color: "white",
         position: "relative",
       }}
@@ -79,7 +72,6 @@ export default async function Image() {
 
       <div
         style={{
-          fontFamily: '"Pacifico"',
           fontSize: 60,
           marginBottom: 20,
           textShadow: "0 2px 10px rgba(0,0,0,0.2)",
@@ -109,20 +101,6 @@ export default async function Image() {
     </div>,
     {
       ...size,
-      fonts: [
-        {
-          name: "Inter",
-          data: interSemiBold,
-          style: "normal",
-          weight: 600,
-        },
-        {
-          name: "Pacifico",
-          data: pacificoRegular,
-          style: "normal",
-          weight: 400,
-        },
-      ],
     },
   )
 }
