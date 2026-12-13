@@ -1,7 +1,8 @@
 import type { Metadata } from "next"
+import { SITE_URL } from "@/lib/site-config"
 
 // Define base URL for absolute URLs
-const baseUrl = process.env.NEXT_PUBLIC_URL || "https://vitae.uno"
+const baseUrl = SITE_URL
 
 export const metadata: Metadata = {
   title: "Privacy Policy",

@@ -2,6 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { FileText, AlertTriangle, Info, HelpCircle } from "lucide-react"
 import { JsonLd } from "@/components/json-ld"
 import { LayoutWrapper } from "@/components/layout-wrapper"
+import { SITE_URL } from "@/lib/site-config"
 
 export default function TermsOfService() {
   const lastUpdated = "April 9, 2024"
@@ -17,7 +18,7 @@ export default function TermsOfService() {
       name: "vitae.uno",
       logo: {
         "@type": "ImageObject",
-        url: `${process.env.NEXT_PUBLIC_URL || "https://vitae.uno"}/favicon.svg`,
+        url: `${SITE_URL}/favicon.svg`,
       },
     },
     dateModified: lastUpdated,

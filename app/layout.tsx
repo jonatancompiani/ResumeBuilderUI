@@ -5,6 +5,7 @@ import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/toaster"
 import { SeoMonitor } from "@/components/seo-monitor"
+import { SITE_URL } from "@/lib/site-config"
 
 const inter = Inter({ subsets: ["latin"] })
 const pacifico = Pacifico({
@@ -26,7 +27,7 @@ const keywords = [
 ]
 
 // Define base URL for absolute URLs
-const baseUrl = process.env.NEXT_PUBLIC_URL || "https://vitae.uno"
+const baseUrl = SITE_URL
 
 export const metadata: Metadata = {
   title: {
@@ -51,14 +52,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://vitae.uno",
+    url: SITE_URL,
     title: "vitae.uno | Free Resume Builder",
     description:
       "Create professional resumes and CVs easily with vitae.uno - a free, privacy-focused resume builder with no signup required.",
     siteName: "vitae.uno",
     images: [
       {
-        url: "https://vitae.uno/opengraph-image", // sem query param
+        url: `${SITE_URL}/opengraph-image`, // sem query param
         width: 1200,
         height: 630,
         alt: "vitae.uno - Free Resume Builder",
