@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server"
+import { RESUME_API_URL } from "@/lib/api-config"
 
 export async function GET() {
   try {
     console.log("Fetching available colors")
 
     // Forward the request to the external API
-    const externalApiUrl = "https://freeresumebuilder.azurewebsites.net/Color/Colors"
+    const externalApiUrl = `${RESUME_API_URL}/Color/Colors`
 
     const response = await fetch(externalApiUrl, {
       method: "GET",
