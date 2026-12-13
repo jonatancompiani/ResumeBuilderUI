@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { RESUME_API_URL } from "@/lib/api-config"
 
 export async function POST(request: Request) {
   try {
@@ -8,7 +9,7 @@ export async function POST(request: Request) {
     console.log("Sending request to external API")
 
     // Forward the request to the external API
-    const externalApiUrl = "https://freeresumebuilder.azurewebsites.net/document/preview"
+    const externalApiUrl = `${RESUME_API_URL}/document/preview`
 
     const response = await fetch(externalApiUrl, {
       method: "POST",

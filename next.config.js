@@ -2,6 +2,8 @@
  * @type {import('next').NextConfig}
  */
 export default {
+  // Self-contained server build, required by Azure Static Web Apps to keep the app under its size limit
+  output: "standalone",
   eslint: {
     ignoreDuringBuilds: true,
   },
@@ -21,13 +23,10 @@ export default {
   async headers() {
     return [
       {
-        // Apply to all routes
+        // Apply to all routes. No Cache-Control here: Next.js already caches hashed static
+        // assets, and a blanket max-age makes browsers serve stale pages and scripts.
         source: "/:path*",
         headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=3600, stale-while-revalidate=86400",
-          },
           {
             key: "Access-Control-Allow-Origin",
             value: "*",
