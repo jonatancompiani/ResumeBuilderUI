@@ -1,11 +1,11 @@
 "use client"
 
 import type React from "react"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
-import { Loader2, Plus, Trash2, Download, AlertCircle, Sparkles, Zap } from "lucide-react"
+import { Loader2, Plus, Trash2, Download, AlertCircle, Sparkles, Zap, FileDown, FileUp } from "lucide-react"
 import { useTheme } from "next-themes"
 import { motion, AnimatePresence } from "framer-motion"
 
@@ -25,6 +25,10 @@ import { LanguageCard } from "@/components/language-card"
 import { LanguageForm } from "@/components/language-form"
 import { useToast } from "@/hooks/use-toast"
 import { ColorSelector } from "@/components/color-selector"
+import { buildResumeJson, downloadJson, parseResumeJson } from "@/lib/resume-json"
+
+// LinkedIn import is currently not working; flip to true to show the button again
+const SHOW_LINKEDIN_IMPORT = false
 
 // Form schema with more flexible validation
 const formSchema = z.object({
@@ -122,6 +126,7 @@ export default function ResumeBuilder() {
   const [editingEducationIndex, setEditingEducationIndex] = useState<number | null>(null)
   const [showLanguageForm, setShowLanguageForm] = useState(false)
   const [editingLanguageIndex, setEditingLanguageIndex] = useState<number | null>(null)
+  const importInputRef = useRef<HTMLInputElement>(null)
 
   // Initialize form with default values
   const form = useForm<FormValues>({
@@ -362,6 +367,66 @@ export default function ResumeBuilder() {
 
     if (data.skills && data.skills.length > 0) {
       form.setValue("skills", data.skills)
+    }
+  }
+
+  // Export current resume data as a JSON file
+  const handleExportJson = () => {
+    const values = form.getValues()
+    const avatar = avatarPreview?.startsWith("data:")
+      ? avatarPreview
+      : avatarImage
+        ? `data:image/png;base64,${avatarImage}`
+        : undefined
+    const fileName = `${(values.personalInfo.fullName || "resume").trim().replace(/\s+/g, "_")}_resume.json`
+    downloadJson(buildResumeJson(values, selectedColor, avatar), fileName)
+    toast({
+      title: "Resume Exported",
+      description: "Your resume data has been saved as a JSON file.",
+    })
+  }
+
+  // Import resume data from a JSON file
+  const handleImportJson = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ""
+    if (!file) return
+
+    try {
+      const { data, themeColor, avatar } = parseResumeJson(await file.text())
+
+      form.reset(data)
+      setShowExperienceForm(false)
+      setShowEducationForm(false)
+      setShowLanguageForm(false)
+      setEditingExperienceIndex(null)
+      setEditingEducationIndex(null)
+      setEditingLanguageIndex(null)
+      setNewSkill("")
+      setResumeImage(null)
+      setFormData(null)
+
+      if (themeColor) setSelectedColor(themeColor)
+      if (avatar) {
+        setAvatarPreview(avatar)
+        setAvatarImage(avatar.split(",")[1])
+      } else {
+        setAvatarPreview(null)
+        setAvatarImage(undefined)
+      }
+
+      setActiveTab("personal")
+      toast({
+        title: "Resume Imported",
+        description: `Loaded resume data from ${file.name}.`,
+      })
+    } catch (error) {
+      console.error("Error importing resume JSON:", error)
+      toast({
+        title: "Import Failed",
+        description: error instanceof Error ? error.message : "Could not read the selected file.",
+        variant: "destructive",
+      })
     }
   }
 
@@ -649,6 +714,42 @@ export default function ResumeBuilder() {
         />
       </div>
 
+      <motion.div
+        className="relative z-10 flex flex-wrap justify-end gap-2 mb-4"
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.1 }}
+      >
+        <input
+          ref={importInputRef}
+          type="file"
+          accept="application/json,.json"
+          className="hidden"
+          onChange={handleImportJson}
+          aria-label="Import resume JSON file"
+        />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => importInputRef.current?.click()}
+          className="glass-effect interactive-scale"
+        >
+          <FileUp className="mr-2 h-4 w-4" />
+          Import JSON
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={handleExportJson}
+          className="glass-effect interactive-scale"
+        >
+          <FileDown className="mr-2 h-4 w-4" />
+          Export JSON
+        </Button>
+      </motion.div>
+
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full relative z-10">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
@@ -763,20 +864,22 @@ export default function ResumeBuilder() {
                         </div>
                       </motion.div>
 
-                      <motion.div
-                        className="col-span-1 md:col-span-2 mb-6"
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.4, delay: 0.3 }}
-                      >
-                        <LinkedInImportButton
-                          onDataReceived={handleLinkedInData}
-                          className="w-full sm:w-auto interactive-scale"
-                        />
-                        <p className="text-sm text-muted-foreground mt-2">
-                          Import your profile information directly from LinkedIn using OpenID Connect
-                        </p>
-                      </motion.div>
+                      {SHOW_LINKEDIN_IMPORT && (
+                        <motion.div
+                          className="col-span-1 md:col-span-2 mb-6"
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.4, delay: 0.3 }}
+                        >
+                          <LinkedInImportButton
+                            onDataReceived={handleLinkedInData}
+                            className="w-full sm:w-auto interactive-scale"
+                          />
+                          <p className="text-sm text-muted-foreground mt-2">
+                            Import your profile information directly from LinkedIn using OpenID Connect
+                          </p>
+                        </motion.div>
+                      )}
 
                       {[
                         { name: "personalInfo.fullName", label: "Full Name", placeholder: "John Doe", type: "text" },
